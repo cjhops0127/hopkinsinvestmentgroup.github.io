@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Listings | Hopkins Investment Group</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Josefin+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    .listing-hero { background: var(--navy); padding: 5rem 2rem 4rem; border-bottom: 1px solid rgba(220,184,83,0.2); }
+    .listing-hero-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+    .listing-hero-text .listing-address { font-family: var(--font-serif); font-size: clamp(2rem, 4vw, 3rem); color: var(--white); line-height: 1.1; margin-bottom: 0.25rem; }
+    .listing-hero-text .listing-city { font-family: var(--font-sans); font-size: 0.75rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.5); margin-bottom: 2rem; }
+    .listing-price-block { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 2rem; }
+    .listing-price-num { font-family: var(--font-serif); font-size: 2.5rem; color: var(--gold); }
+    .listing-price-label { font-family: var(--font-sans); font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+    .hero-quick-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(220,184,83,0.15); border: 1px solid rgba(220,184,83,0.15); margin-bottom: 2rem; }
+    .quick-stat { background: rgba(0,0,0,0.2); padding: 1rem; text-align: center; }
+    .quick-stat-val { display: block; font-family: var(--font-serif); font-size: 1.2rem; color: var(--gold); margin-bottom: 0.2rem; }
+    .quick-stat-label { display: block; font-family: var(--font-sans); font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+
+    /* GALLERY */
+    .photo-gallery-section { background: #0a1a2e; padding: 4rem 2rem; }
+    .gallery-inner { max-width: 1100px; margin: 0 auto; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 2rem; }
+    .gallery-grid .gallery-main { grid-column: span 2; grid-row: span 2; }
+    .gallery-item { position: relative; overflow: hidden; cursor: pointer; background: #001830; }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease, filter 0.3s; aspect-ratio: 4/3; }
+    .gallery-main img { aspect-ratio: 4/3; }
+    .gallery-item:hover img { transform: scale(1.04); filter: brightness(0.85); }
+    .gallery-item .gallery-overlay { position: absolute; inset: 0; background: rgba(0,39,76,0.7); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s; }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+    .gallery-overlay svg { width: 32px; height: 32px; }
+    .gallery-placeholder { width: 100%; height: 100%; min-height: 160px; background: linear-gradient(135deg, #001830 0%, #00274C 100%); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 0.5rem; }
+    .gallery-placeholder span { font-family: var(--font-sans); font-size: 0.6rem; letter-spacing: 0.1em; color: rgba(220,184,83,0.3); text-transform: uppercase; }
+
+    /* LIGHTBOX */
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 9999; align-items: center; justify-content: center; }
+    .lightbox.open { display: flex; }
+    .lightbox-img-wrap { position: relative; max-width: 90vw; max-height: 85vh; }
+    .lightbox-img-wrap img { max-width: 90vw; max-height: 85vh; object-fit: contain; display: block; }
+    .lightbox-close { position: fixed; top: 1.5rem; right: 1.5rem; background: none; border: 1px solid rgba(255,255,255,0.3); color: white; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.2rem; transition: border-color 0.2s; }
+    .lightbox-close:hover { border-color: var(--gold); }
+    .lightbox-nav { position: fixed; top: 50%; transform: translateY(-50%); background: none; border: 1px solid rgba(255,255,255,0.2); color: white; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem; transition: border-color 0.2s, background 0.2s; }
+    .lightbox-nav:hover { border-color: var(--gold); background: rgba(220,184,83,0.1); }
+    .lightbox-prev { left: 1.5rem; }
+    .lightbox-next { right: 1.5rem; }
+    .lightbox-counter { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); font-family: var(--font-sans); font-size: 0.7rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.4); }
+    .lightbox-caption { position: fixed; bottom: 3.5rem; left: 50%; transform: translateX(-50%); font-family: var(--font-sans); font-size: 0.75rem; color: rgba(255,255,255,0.6); text-align: center; white-space: nowrap; }
+
+    /* PROPERTY DETAILS */
+    .property-details { padding: 5rem 2rem; background: var(--off-white); }
+    .property-details-inner { max-width: 1100px; margin: 0 auto; }
+    .details-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 4rem; margin-top: 3rem; }
+    .property-summary-table { background: var(--white); border: 1px solid var(--light-gray); overflow: hidden; }
+    .property-summary-table h4 { background: var(--navy); color: var(--white); font-family: var(--font-sans); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; padding: 0.85rem 1.25rem; font-weight: 600; }
+    .table-row { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--light-gray); gap: 1rem; }
+    .table-row:last-child { border-bottom: none; }
+    .table-row:nth-child(even) { background: var(--off-white); }
+    .table-key { font-family: var(--font-sans); font-size: 0.72rem; color: var(--gray); font-weight: 300; }
+    .table-val { font-family: var(--font-sans); font-size: 0.78rem; color: var(--navy); font-weight: 600; text-align: right; }
+    .highlights-list { display: flex; flex-direction: column; gap: 1rem; }
+    .highlight-item { display: flex; gap: 0.9rem; align-items: flex-start; padding: 1.1rem 1.25rem; background: var(--white); border: 1px solid var(--light-gray); border-left: 3px solid var(--gold-ant); transition: border-left-color 0.2s, box-shadow 0.2s; }
+    .highlight-item:hover { border-left-color: var(--gold); box-shadow: 0 4px 16px rgba(0,39,76,0.07); }
+    .highlight-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); flex-shrink: 0; margin-top: 6px; }
+    .highlight-text strong { display: block; font-family: var(--font-sans); font-size: 0.72rem; font-weight: 600; color: var(--navy); letter-spacing: 0.05em; margin-bottom: 0.2rem; }
+    .highlight-text p { font-family: var(--font-sans); font-size: 0.78rem; color: var(--gray); font-weight: 300; line-height: 1.55; }
+
+    /* RENT ROLL */
+    .rent-roll-section { padding: 5rem 2rem; background: var(--white); }
+    .rent-roll-inner { max-width: 1100px; margin: 0 auto; }
+    .rent-roll-table { width: 100%; border-collapse: collapse; margin-top: 2rem; font-family: var(--font-sans); }
+    .rent-roll-table thead tr { background: var(--navy); }
+    .rent-roll-table th { padding: 0.8rem 1rem; text-align: left; font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.7); font-weight: 600; white-space: nowrap; }
+    .rent-roll-table td { padding: 0.8rem 1rem; font-size: 0.78rem; color: var(--navy); font-weight: 300; border-bottom: 1px solid var(--light-gray); }
+    .rent-roll-table tbody tr:nth-child(even) td { background: var(--off-white); }
+    .rent-roll-table tfoot td { font-weight: 600; background: rgba(0,39,76,0.05); border-top: 2px solid var(--navy); font-size: 0.8rem; color: var(--navy); }
+    .badge-nnn { display: inline-block; background: rgba(0,57,100,0.08); color: var(--navy-text); font-size: 0.58rem; font-weight: 600; letter-spacing: 0.1em; padding: 0.2rem 0.45rem; }
+    .badge-mg { display: inline-block; background: rgba(187,150,74,0.12); color: var(--gold-dark); font-size: 0.58rem; font-weight: 600; letter-spacing: 0.1em; padding: 0.2rem 0.45rem; }
+    .rent-roll-note { font-family: var(--font-sans); font-size: 0.72rem; color: var(--gray); font-weight: 300; margin-top: 1rem; line-height: 1.6; padding: 1rem; border: 1px solid var(--light-gray); background: var(--off-white); }
+    .market-total { margin-top: 1rem; padding: 1rem 1.25rem; background: var(--navy); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    .market-total span { font-family: var(--font-sans); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.6); }
+    .market-total strong { font-family: var(--font-serif); font-size: 1.1rem; color: var(--gold); }
+
+    /* FINANCIALS */
+    .financials-section { padding: 5rem 2rem; background: var(--off-white); }
+    .financials-inner { max-width: 1100px; margin: 0 auto; }
+    .financials-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-top: 2.5rem; }
+    .fin-card { background: var(--white); border: 1px solid var(--light-gray); padding: 1.75rem; }
+    .fin-card-title { font-family: var(--font-sans); font-size: 0.58rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-ant); font-weight: 600; margin-bottom: 0.5rem; }
+    .fin-card-val { font-family: var(--font-serif); font-size: 1.8rem; color: var(--navy); }
+    .fin-card-sub { font-family: var(--font-sans); font-size: 0.7rem; color: var(--gray); font-weight: 300; margin-top: 0.25rem; }
+    .fin-card.highlight-card { background: var(--navy); border-color: rgba(220,184,83,0.3); }
+    .fin-card.highlight-card .fin-card-title { color: var(--gold-ant); }
+    .fin-card.highlight-card .fin-card-val { color: var(--gold); }
+    .fin-card.highlight-card .fin-card-sub { color: rgba(255,255,255,0.4); }
+    .fin-table { margin-top: 2.5rem; background: var(--white); border: 1px solid var(--light-gray); }
+    .fin-table-head { display: grid; grid-template-columns: 2fr 1fr 1fr; background: var(--navy); padding: 0.75rem 1.25rem; }
+    .fin-table-head span { font-family: var(--font-sans); font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.6); font-weight: 600; }
+    .fin-table-row { display: grid; grid-template-columns: 2fr 1fr 1fr; padding: 0.65rem 1.25rem; border-bottom: 1px solid var(--light-gray); align-items: center; }
+    .fin-table-row:nth-child(even) { background: var(--off-white); }
+    .fin-table-row.total-row { background: rgba(0,39,76,0.05); font-weight: 600; border-top: 2px solid var(--navy); }
+    .fin-table-row span { font-family: var(--font-sans); font-size: 0.78rem; color: var(--navy); font-weight: 300; }
+    .fin-table-row.total-row span { font-weight: 700; }
+    .fin-table-row span.gold-text { color: var(--gold-ant); font-weight: 600; }
+
+    /* SBA */
+    .sba-section { padding: 5rem 2rem; background: var(--navy); }
+    .sba-inner { max-width: 1100px; margin: 0 auto; }
+    .sba-overview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 2.5rem 0; border: 1px solid rgba(220,184,83,0.25); }
+    .sba-stat { padding: 2rem; text-align: center; border-right: 1px solid rgba(220,184,83,0.15); }
+    .sba-stat:last-child { border-right: none; }
+    .sba-stat-val { display: block; font-family: var(--font-serif); font-size: 2rem; color: var(--gold); margin-bottom: 0.3rem; }
+    .sba-stat-label { font-family: var(--font-sans); font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+    .sba-note { font-family: var(--font-sans); font-size: 0.82rem; color: rgba(255,255,255,0.5); font-weight: 300; line-height: 1.8; margin-bottom: 2rem; max-width: 750px; }
+    .sba-combos-table { width: 100%; border-collapse: collapse; font-family: var(--font-sans); }
+    .sba-combos-table thead tr { background: rgba(220,184,83,0.12); }
+    .sba-combos-table th { padding: 0.75rem 1rem; font-size: 0.55rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-ant); font-weight: 600; text-align: left; border-bottom: 1px solid rgba(220,184,83,0.2); }
+    .sba-combos-table td { padding: 0.7rem 1rem; font-size: 0.76rem; color: rgba(255,255,255,0.7); font-weight: 300; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .sba-combos-table tbody tr:hover td { background: rgba(220,184,83,0.04); }
+
+    /* OM DOWNLOAD */
+    .om-download { background: var(--gold); padding: 3rem 2rem; text-align: center; }
+    .om-download-inner { max-width: 600px; margin: 0 auto; }
+    .om-download h3 { font-family: var(--font-serif); font-size: 1.8rem; color: var(--navy); margin-bottom: 0.5rem; }
+    .om-download p { font-family: var(--font-sans); font-size: 0.82rem; color: rgba(0,39,76,0.65); font-weight: 300; margin-bottom: 1.5rem; }
+    .om-download .btn-primary { background: var(--navy); color: var(--white); }
+    .om-download .btn-primary:hover { background: var(--navy-text); }
+
+    /* NAV LOGO IMG */
+    .nav-logo-img { height: 38px; width: auto; filter: brightness(0) invert(1); }
+
+    @media (max-width: 900px) {
+      .listing-hero-inner { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+      .gallery-grid .gallery-main { grid-column: span 2; grid-row: span 1; }
+      .details-grid { grid-template-columns: 1fr; }
+      .financials-grid { grid-template-columns: 1fr 1fr; }
+      .sba-overview { grid-template-columns: 1fr; }
+      .sba-stat { border-right: none; border-bottom: 1px solid rgba(220,184,83,0.15); }
+    }
+    @media (max-width: 640px) {
+      .gallery-grid { grid-template-columns: 1fr; }
+      .gallery-grid .gallery-main { grid-column: span 1; }
+      .financials-grid { grid-template-columns: 1fr; }
+      .hero-quick-stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <img src="logo.png" alt="Hopkins Investment Group" class="nav-logo-img" />
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="about.html" class="nav-link">About</a></li>
+        <li><a href="listings.html" class="nav-link active">Listings</a></li>
+        <li><a href="contact.html" class="nav-link">Contact</a></li>
+      </ul>
+      <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="index.html">Home</a><a href="about.html">About</a><a href="listings.html">Listings</a><a href="contact.html">Contact</a>
+    </div>
+  </nav>
+
+  <section class="page-hero" style="min-height:280px;">
+    <div class="page-hero-overlay"></div>
+    <div class="page-hero-content">
+      <p class="hero-eyebrow">Available Properties</p>
+      <h1 class="page-hero-title">Current<br><em>Listings</em></h1>
+    </div>
+  </section>
+
+  <section class="listing-hero">
+    <div class="listing-hero-inner">
+      <div class="listing-hero-text">
+        <p class="section-eyebrow light">For Sale — Multi-Tenant Retail</p>
+        <p class="listing-address">1806–1810 Newport Blvd</p>
+        <p class="listing-city">Costa Mesa, CA 92627</p>
+        <div class="listing-price-block">
+          <span class="listing-price-num">$4,300,000</span>
+          <span class="listing-price-label">Asking Price</span>
+        </div>
+        <div class="hero-quick-stats">
+          <div class="quick-stat"><span class="quick-stat-val">±4,975 SF</span><span class="quick-stat-label">GLA</span></div>
+          <div class="quick-stat"><span class="quick-stat-val">90%</span><span class="quick-stat-label">Occupancy</span></div>
+          <div class="quick-stat"><span class="quick-stat-val">5 Units</span><span class="quick-stat-label">Suites</span></div>
+          <div class="quick-stat"><span class="quick-stat-val">±0.23 AC</span><span class="quick-stat-label">Lot Size</span></div>
+          <div class="quick-stat"><span class="quick-stat-val">C2</span><span class="quick-stat-label">Zoning</span></div>
+          <div class="quick-stat"><span class="quick-stat-val">1929/1946</span><span class="quick-stat-label">Year Built</span></div>
+        </div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+          <a href="contact.html" class="btn-primary">Request Information</a>
+          <a href="#om-download" class="btn-ghost">Download OM</a>
+        </div>
+      </div>
+      <div>
+        <p style="font-family:var(--font-sans);font-size:0.85rem;color:rgba(255,255,255,0.55);font-weight:300;line-height:1.9;margin-bottom:1.25rem;">Hopkins Investment Group is pleased to present the opportunity to acquire a fee simple interest in 1806–1810 Newport Boulevard — a highly visible multi-tenant retail asset located at the confluence of Newport Blvd and Harbor Blvd, one of the busiest intersections in all of Orange County.</p>
+        <p style="font-family:var(--font-sans);font-size:0.85rem;color:rgba(255,255,255,0.55);font-weight:300;line-height:1.9;margin-bottom:1.25rem;">The offering consists of three buildings on two parcels with five units — three storefront spaces fronting Newport Blvd (±90,000 vehicles/day) and two rear support units. All tenants are currently month-to-month, creating immediate flexibility for an owner-user or value-add investor.</p>
+        <p style="font-family:var(--font-sans);font-size:0.85rem;color:rgba(255,255,255,0.55);font-weight:300;line-height:1.9;">A rare opportunity to acquire a generational asset along one of Costa Mesa's most traveled corridors while generating immediate rental income from day one. SBA financing available with as little as 10% down ($430,000).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHOTO GALLERY -->
+  <section class="photo-gallery-section">
+    <div class="gallery-inner">
+      <p class="section-eyebrow light">Property Photos</p>
+      <h2 class="section-title light">Exterior &amp; Interior</h2>
+      <div class="gallery-grid" id="galleryGrid">
+
+        <!-- PHOTO 1: Aerial hero with outline -->
+        <div class="gallery-item gallery-main" data-index="0">
+          <img src="photo1.jpg" alt="Aerial view of 1806–1810 Newport Blvd, Costa Mesa" />
+          <div class="gallery-overlay"><svg viewBox="0 0 32 32" fill="none"><path d="M4 4h8M4 4v8M28 4h-8M28 4v8M4 28h8M4 28v-8M28 28h-8M28 28v-8" stroke="#DCB853" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        </div>
+
+        <!-- PHOTO 2: Front-facing street view with outline -->
+        <div class="gallery-item" data-index="1">
+          <img src="photo2.jpg" alt="Street-level view showing all three storefronts" />
+          <div class="gallery-overlay"><svg viewBox="0 0 32 32" fill="none"><path d="M4 4h8M4 4v8M28 4h-8M28 4v8M4 28h8M4 28v-8M28 28h-8M28 28v-8" stroke="#DCB853" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        </div>
+
+        <!-- PHOTO 3: Street-level at golden hour -->
+        <div class="gallery-item" data-index="2">
+          <img src="photo3.jpg" alt="1810 Newport Blvd storefront at golden hour" />
+          <div class="gallery-overlay"><svg viewBox="0 0 32 32" fill="none"><path d="M4 4h8M4 4v8M28 4h-8M28 4v8M4 28h8M4 28v-8M28 28h-8M28 28v-8" stroke="#DCB853" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        </div>
+
+        <!-- PHOTO 4: Rear building exterior -->
+        <div class="gallery-item" data-index="3">
+          <img src="photo4.jpg" alt="Rear building — storage / office unit exterior" />
+          <div class="gallery-overlay"><svg viewBox="0 0 32 32" fill="none"><path d="M4 4h8M4 4v8M28 4h-8M28 4v8M4 28h8M4 28v-8M28 28h-8M28 28v-8" stroke="#DCB853" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        </div>
+
+        <!-- PHOTO 5: Rear walkway with property management office -->
+        <div class="gallery-item" data-index="4">
+          <img src="photo5.jpg" alt="Unit 1810C — Property management office, rear walkway" />
+          <div class="gallery-overlay"><svg viewBox="0 0 32 32" fill="none"><path d="M4 4h8M4 4v8M28 4h-8M28 4v8M4 28h8M4 28v-8M28 28h-8M28 28v-8" stroke="#DCB853" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        </div>
+
+        <!-- PHOTO 6: Side alley / rear unit exterior -->
+        <div class="gallery-item" data-index="5">
+          <img src="photo6.jpg" alt="Private pedestrian walkway connecting rear parking to Newport Blvd" />
+          <div class="gallery-overlay"><svg viewBox="0 0 32 32" fill="none"><path d="M4 4h8M4 4v8M28 4h-8M28 4v8M4 28h8M4 28v-8M28 28h-8M28 28v-8" stroke="#DCB853" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        </div>
+
+        <!-- PHOTO 7: Pedestrian walkway looking toward Newport Blvd arch -->
+        <div class="gallery-item" data-index="6">
+          <img src="photo7.jpg" alt="Private walkway looking toward the iconic arched Newport Blvd entrance" />
+          <div class="gallery-overlay"><svg viewBox="0 0 32 32" fill="none"><path d="M4 4h8M4 4v8M28 4h-8M28 4v8M4 28h8M4 28v-8M28 28h-8M28 28v-8" stroke="#DCB853" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        </div>
+
+        <!-- PHOTO 8: Arched entry gate looking out to Newport Blvd -->
+        <div class="gallery-item" data-index="7">
+          <img src="photo8.jpg" alt="Historic Spanish Colonial arched entry gate facing Newport Blvd" />
+          <div class="gallery-overlay"><svg viewBox="0 0 32 32" fill="none"><path d="M4 4h8M4 4v8M28 4h-8M28 4v8M4 28h8M4 28v-8M28 28h-8M28 28v-8" stroke="#DCB853" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        </div>
+
+      </div>
+      <div style="margin-top:1.5rem;text-align:center;">
+        <a href="contact.html" class="btn-ghost">Request Full Photo Package &amp; OM</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose">✕</button>
+    <button class="lightbox-nav lightbox-prev" id="lightboxPrev">‹</button>
+    <div class="lightbox-img-wrap"><img id="lightboxImg" src="" alt="" /></div>
+    <button class="lightbox-nav lightbox-next" id="lightboxNext">›</button>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+    <div class="lightbox-counter" id="lightboxCounter"></div>
+  </div>
+
+  <!-- PROPERTY DETAILS -->
+  <section class="property-details">
+    <div class="property-details-inner">
+      <p class="section-eyebrow">Property Details</p>
+      <h2 class="section-title">Investment Overview</h2>
+      <div class="details-grid">
+        <div>
+          <div class="property-summary-table">
+            <h4>Property Summary</h4>
+            <div class="table-row"><span class="table-key">Property Name</span><span class="table-val">Newport Blvd Retail Storefronts</span></div>
+            <div class="table-row"><span class="table-key">Address</span><span class="table-val">1806–1810 Newport Blvd, Costa Mesa, CA 92627</span></div>
+            <div class="table-row"><span class="table-key">APN</span><span class="table-val">425-451-03 & 425-451-04</span></div>
+            <div class="table-row"><span class="table-key">Gross Leasable Area</span><span class="table-val">±4,975 SF</span></div>
+            <div class="table-row"><span class="table-key">Lot Size</span><span class="table-val">±10,192 SF (±0.23 AC)</span></div>
+            <div class="table-row"><span class="table-key">Number of Suites</span><span class="table-val">5</span></div>
+            <div class="table-row"><span class="table-key">Current Occupancy</span><span class="table-val">90.0%</span></div>
+            <div class="table-row"><span class="table-key">Year Built / Renovated</span><span class="table-val">1929 / 1946</span></div>
+            <div class="table-row"><span class="table-key">Zoning</span><span class="table-val">C2 — General Business</span></div>
+            <div class="table-row"><span class="table-key">Parking</span><span class="table-val">9 Dedicated + City Parking Lot</span></div>
+            <div class="table-row"><span class="table-key">Daily Traffic (VPD)</span><span class="table-val">±90,000 – 93,396</span></div>
+            <div class="table-row"><span class="table-key">Asking Price</span><span class="table-val">$4,300,000</span></div>
+            <div class="table-row"><span class="table-key">Price Per SF</span><span class="table-val">$864.32 / SF</span></div>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-family:var(--font-serif);font-size:1.4rem;color:var(--navy);margin-bottom:1.5rem;font-weight:400;">Investment Highlights</h3>
+          <div class="highlights-list">
+            <div class="highlight-item"><div class="highlight-dot"></div><div class="highlight-text"><strong>Premier Signalized Location</strong><p>At Newport Blvd & Harbor Blvd — one of the busiest intersections in Orange County with ±90,000 vehicles per day.</p></div></div>
+            <div class="highlight-item"><div class="highlight-dot"></div><div class="highlight-text"><strong>Owner-User Flexibility</strong><p>All tenants month-to-month. Qualifies for SBA 504 financing with just 10% down ($430,000). 15 unit combinations meet the 51% occupancy requirement.</p></div></div>
+            <div class="highlight-item"><div class="highlight-dot"></div><div class="highlight-text"><strong>AB 2097 Parking Advantage</strong><p>No minimum parking requirements due to proximity to major transit, providing significant repositioning flexibility.</p></div></div>
+            <div class="highlight-item"><div class="highlight-dot"></div><div class="highlight-text"><strong>Diversified Income</strong><p>5 units across 3 buildings. $116,037/year current income with market upside of $225,393/year (4.95% cap rate).</p></div></div>
+            <div class="highlight-item"><div class="highlight-dot"></div><div class="highlight-text"><strong>Generational Coastal Asset</strong><p>Rare opportunity in one of Orange County's most desirable coastal markets, adjacent to Newport Beach.</p></div></div>
+            <div class="highlight-item"><div class="highlight-dot"></div><div class="highlight-text"><strong>Historic Character Buildings</strong><p>Three distinctive buildings built 1929–1946 with Spanish Colonial architectural details on Newport Blvd's most traveled corridor.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RENT ROLL -->
+  <section class="rent-roll-section">
+    <div class="rent-roll-inner">
+      <p class="section-eyebrow">Financial Analysis</p>
+      <h2 class="section-title">Rent Roll</h2>
+      <div style="overflow-x:auto;">
+        <table class="rent-roll-table">
+          <thead><tr><th>Tenant</th><th>Suite</th><th>SF</th><th>% Bldg</th><th>Lease</th><th>$/SF/Mo</th><th>Rent/Mo</th><th>Rent/Yr</th><th>Expense</th><th>Mkt $/SF</th><th>Mkt/Mo</th></tr></thead>
+          <tbody>
+            <tr><td>Hawleywood's Barbershop</td><td>1806</td><td>1,935</td><td>38.9%</td><td>MTM</td><td>$2.07</td><td>$4,010</td><td>$48,117</td><td><span class="badge-nnn">NNN</span></td><td>$4.25</td><td>$8,224</td></tr>
+            <tr><td>Diamond Jewelry</td><td>1808</td><td>750</td><td>15.1%</td><td>MTM</td><td>$2.29</td><td>$1,717</td><td>$20,604</td><td><span class="badge-nnn">NNN</span></td><td>$4.50</td><td>$3,375</td></tr>
+            <tr><td>DB Fitness</td><td>1810 A/B</td><td>1,240</td><td>24.9%</td><td>MTM</td><td>$2.58</td><td>$3,193</td><td>$38,316</td><td><span class="badge-nnn">NNN</span></td><td>$4.50</td><td>$5,580</td></tr>
+            <tr><td>Property Management Co.</td><td>1810 C</td><td>554</td><td>11.1%</td><td>MTM</td><td>$1.35</td><td>$750</td><td>$9,000</td><td><span class="badge-mg">MG</span></td><td>$2.00</td><td>$1,108</td></tr>
+            <tr><td>Storage Unit (Not ADA)</td><td>—</td><td>496</td><td>10.0%</td><td>—</td><td>$0.00</td><td>$0</td><td>$0</td><td>—</td><td>$1.00</td><td>$496</td></tr>
+          </tbody>
+          <tfoot><tr><td colspan="2"><strong>Total</strong></td><td><strong>4,975</strong></td><td colspan="2"></td><td><strong>$1.94</strong></td><td><strong>$9,670</strong></td><td><strong>$116,037</strong></td><td colspan="2"></td><td><strong>$18,783</strong></td></tr></tfoot>
+        </table>
+      </div>
+      <div class="market-total"><span>Market Total / Annual (Rents at Market)</span><strong>$225,393</strong></div>
+      <p class="rent-roll-note">Expense reimbursements billed annually via CAM reconciliation per AIR lease clause 4.2(aiii), including property tax, insurance, CAM, and management fee (5% of base rent). CapEx recovery charges for prior roof improvements ($9,157.50 over 12 years at 6%) are billed separately. Occupied GLA: 90% | 4 occupied units | 1 unoccupied (storage).</p>
+    </div>
+  </section>
+
+  <!-- FINANCIALS -->
+  <section class="financials-section">
+    <div class="financials-inner">
+      <p class="section-eyebrow">Returns</p>
+      <h2 class="section-title">Financial Summary</h2>
+      <div class="financials-grid">
+        <div class="fin-card highlight-card"><div class="fin-card-title">Asking Price</div><div class="fin-card-val">$4,300,000</div><div class="fin-card-sub">$864.32 / SF</div></div>
+        <div class="fin-card"><div class="fin-card-title">Year 1 NOI (In-Place)</div><div class="fin-card-val">$58,547</div><div class="fin-card-sub">Cap Rate: 1.36%</div></div>
+        <div class="fin-card"><div class="fin-card-title">Market NOI (Pro-Forma)</div><div class="fin-card-val">$213,059</div><div class="fin-card-sub">Cap Rate: 4.95%</div></div>
+        <div class="fin-card"><div class="fin-card-title">Current Gross Income</div><div class="fin-card-val">$132,617</div><div class="fin-card-sub">Effective Gross Revenue — Year 1</div></div>
+        <div class="fin-card"><div class="fin-card-title">Market Gross Income</div><div class="fin-card-val">$296,025</div><div class="fin-card-sub">Effective Gross Revenue at Market</div></div>
+        <div class="fin-card"><div class="fin-card-title">SBA Down Payment</div><div class="fin-card-val">$430,000</div><div class="fin-card-sub">10% Down — SBA 504 Loan</div></div>
+      </div>
+      <div class="fin-table">
+        <div class="fin-table-head"><span>Income</span><span>Year 1</span><span>Market</span></div>
+        <div class="fin-table-row"><span>Gross Potential Rent</span><span>$116,037</span><span>$225,393</span></div>
+        <div class="fin-table-row"><span>Expense Reimbursements</span><span>$16,580</span><span>$82,967</span></div>
+        <div class="fin-table-row"><span>Gross Potential Income</span><span>$132,617</span><span>$308,360</span></div>
+        <div class="fin-table-row"><span>Less: Vacancy Allowance</span><span>$0</span><span>($12,334)</span></div>
+        <div class="fin-table-row"><span>Effective Gross Income</span><span>$132,617</span><span>$296,025</span></div>
+        <div class="fin-table-row"><span>Less: Total Expenses</span><span>($74,070)</span><span>($82,967)</span></div>
+        <div class="fin-table-row total-row"><span><strong>Net Operating Income</strong></span><span class="gold-text"><strong>$58,547</strong></span><span class="gold-text"><strong>$213,059</strong></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SBA -->
+  <section class="sba-section">
+    <div class="sba-inner">
+      <p class="section-eyebrow light">Owner-User Opportunity</p>
+      <h2 class="section-title light">The Gateway Strategy</h2>
+      <div class="sba-overview">
+        <div class="sba-stat"><span class="sba-stat-val">$4,300,000</span><span class="sba-stat-label">Purchase Price</span></div>
+        <div class="sba-stat"><span class="sba-stat-val">$430,000</span><span class="sba-stat-label">SBA 10% Down</span></div>
+        <div class="sba-stat"><span class="sba-stat-val">4,975 SF</span><span class="sba-stat-label">Total Building Area</span></div>
+      </div>
+      <p class="sba-note">To qualify for an SBA loan, a business owner must occupy at least 51% of the property. This building offers 15 different ways to meet that requirement. The table below shows the combination of units one could occupy, rental income from remaining tenants, and resulting net monthly bank payment when remaining space is leased at market rates.</p>
+      <div style="overflow-x:auto;">
+        <table class="sba-combos-table">
+          <thead><tr><th>Units You Occupy</th><th>Your SF</th><th>SBA %</th><th>Tenant Income</th><th>Net Monthly Payment</th><th>Eff. Rent / SF</th></tr></thead>
+          <tbody>
+            <tr><td>All Units</td><td>4,975</td><td>100.0%</td><td>$0</td><td>$25,101</td><td>$5.05</td></tr>
+            <tr><td>Barbershop, Jewelry, Fitness, Storage</td><td>4,421</td><td>88.9%</td><td>$1,108</td><td>$23,993</td><td>$5.43</td></tr>
+            <tr><td>Barbershop, Jewelry, Fitness</td><td>3,925</td><td>78.9%</td><td>$1,604</td><td>$23,497</td><td>$5.99</td></tr>
+            <tr><td>Barbershop, Fitness, Prop Mgmt</td><td>3,729</td><td>75.0%</td><td>$3,871</td><td>$21,230</td><td>$5.69</td></tr>
+            <tr><td>Barbershop, Jewelry, Prop Mgmt</td><td>3,239</td><td>65.1%</td><td>$6,076</td><td>$19,025</td><td>$5.87</td></tr>
+            <tr><td>Jewelry, Fitness, Prop Mgmt, Storage</td><td>3,040</td><td>61.1%</td><td>$8,224</td><td>$16,877</td><td>$5.55</td></tr>
+            <tr><td>Barbershop, Prop Mgmt, Storage</td><td>2,985</td><td>60.0%</td><td>$8,955</td><td>$16,146</td><td>$5.41</td></tr>
+            <tr><td>Jewelry, Fitness, Prop Mgmt (Min. SBA)</td><td>2,544</td><td>51.1%</td><td>$8,720</td><td>$16,381</td><td>$6.44</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-family:var(--font-sans);font-size:0.7rem;color:rgba(255,255,255,0.3);margin-top:1rem;font-weight:300;">Assumptions: Loan $3,870,000 | Rate 6.75% | 30-Year Amortization | SBA 504. All figures approximate.</p>
+    </div>
+  </section>
+
+  <section class="om-download" id="om-download">
+    <div class="om-download-inner">
+      <h3>Request the Offering Memorandum</h3>
+      <p>Full financial analysis, rent roll detail, market demographics, site plan, and complete photo package available upon request.</p>
+      <a href="contact.html" class="btn-primary">Request the OM</a>
+    </div>
+  </section>
+
+  <section class="listings-section" style="padding-top:4rem;padding-bottom:4rem;background:var(--off-white);">
+    <div class="listings-inner">
+      <div class="more-listings">
+        <div class="more-listings-inner">
+          <div class="more-icon"><svg viewBox="0 0 48 48" fill="none"><rect x="8" y="8" width="32" height="32" rx="2" stroke="#DCB853" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M24 18v12M18 24h12" stroke="#DCB853" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <h3>More Listings Coming Soon</h3>
+          <p>We are actively working on additional opportunities. Join our newsletter to be notified the moment new properties become available — often before they hit the open market.</p>
+          <a href="contact.html" class="btn-primary">Get Early Access</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="logo.png" alt="Hopkins Investment Group" style="width:180px;opacity:0.7;margin-bottom:1.25rem;filter:brightness(0) invert(1);"/>
+        <p class="footer-address">120 Newport Center Drive, Suite 7009<br>Newport Beach, CA 92660</p>
+        <p class="footer-address"><a href="mailto:corey.hopkins@hopkinsinv.com">corey.hopkins@hopkinsinv.com</a></p>
+        <p class="footer-address"><a href="tel:9494245214">(949) 424-5214</a></p>
+      </div>
+      <div class="footer-links">
+        <h4>Navigation</h4>
+        <a href="index.html">Home</a><a href="about.html">About</a><a href="listings.html">Listings</a><a href="contact.html">Contact</a>
+      </div>
+      <div class="footer-legal-col">
+        <h4>Compliance</h4>
+        <p>Corey J. Hopkins<br>DRE Lic. CA: 02027530</p>
+        <p>Jake J. Hopkins, Broker of Record<br>DRE Lic. CA: 02026709</p>
+        <p>Hopkins Investment Group is a team name and not a licensed brokerage. All real estate activities are conducted under the supervision of the Broker of Record.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Hopkins Investment Group. All Rights Reserved.</p>
+      <p><a href="http://www.hopkinsinv.com" target="_blank">www.hopkinsinv.com</a></p>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+  <script>
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const lightboxCounter = document.getElementById('lightboxCounter');
+    let currentIndex = 0;
+
+    const photos = [
+      { src: 'photo1.jpg', caption: 'Aerial view — 1806–1810 Newport Blvd, Costa Mesa' },
+      { src: 'photo2.jpg', caption: 'Street-level view — all three storefronts, Newport Blvd' },
+      { src: 'photo3.jpg', caption: '1810 Newport Blvd — storefront at golden hour' },
+      { src: 'photo4.jpg', caption: 'Rear building exterior — storage / office unit' },
+      { src: 'photo5.jpg', caption: 'Unit 1810C — property management office, rear walkway' },
+      { src: 'photo6.jpg', caption: 'Side alley and rear unit exterior' },
+      { src: 'photo7.jpg', caption: 'Private pedestrian walkway looking toward Newport Blvd' },
+      { src: 'photo8.jpg', caption: 'Historic Spanish Colonial arched entry — facing Newport Blvd' },
+    ];
+
+    document.querySelectorAll('.gallery-item').forEach((item, i) => {
+      item.addEventListener('click', () => {
+        if (photos.length > 0) { currentIndex = i; openLightbox(currentIndex); }
+      });
+    });
+
+    function openLightbox(index) {
+      if (!photos.length) return;
+      lightboxImg.src = photos[index].src;
+      lightboxImg.alt = photos[index].caption || '';
+      lightboxCaption.textContent = photos[index].caption || '';
+      lightboxCounter.textContent = `${index + 1} / ${photos.length}`;
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    document.getElementById('lightboxClose').addEventListener('click', () => { lightbox.classList.remove('open'); document.body.style.overflow = ''; });
+    document.getElementById('lightboxPrev').addEventListener('click', () => { currentIndex = (currentIndex - 1 + photos.length) % photos.length; openLightbox(currentIndex); });
+    document.getElementById('lightboxNext').addEventListener('click', () => { currentIndex = (currentIndex + 1) % photos.length; openLightbox(currentIndex); });
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) { lightbox.classList.remove('open'); document.body.style.overflow = ''; } });
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'ArrowLeft') document.getElementById('lightboxPrev').click();
+      if (e.key === 'ArrowRight') document.getElementById('lightboxNext').click();
+      if (e.key === 'Escape') document.getElementById('lightboxClose').click();
+    });
+  </script>
+</body>
+</html>
